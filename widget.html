@@ -87,7 +87,9 @@
   }
 
   const el = document.getElementById('t');
+  let holdUntil = 0;
   function tick() {
+    if (Date.now() < holdUntil) return;
     const { hours, tz, start } = readSettings();
     const n = zonedPartsToDate(new Date(), tz);
     const cycleMs = hours * 3600000;
@@ -106,6 +108,19 @@
     if (window.__TAURI__ && window.__TAURI__.core) {
       window.__TAURI__.core.invoke('quit_app');
     }
+  });
+
+  // data-tauri-drag-region ba'zi Windows/WebView2 kombinatsiyalarida sukut
+  // bo'yicha ishlamay qoladi (invoke xatosi ko'rinmas tarzda yutiladi), shuning
+  // uchun window.startDragging() ni qo'lda, xatoni ko'rinadigan qilib chaqiramiz.
+  document.querySelector('.pill').addEventListener('mousedown', (e) => {
+    if (e.target.closest('#close') || e.button !== 0) return;
+    const w = window.__TAURI__ && window.__TAURI__.window;
+    if (!w) { holdUntil = Date.now() + 4000; el.textContent = 'NO-API'; return; }
+    w.getCurrentWindow().startDragging().catch((err) => {
+      holdUntil = Date.now() + 4000;
+      el.textContent = 'ERR:' + String(err).slice(0, 24);
+    });
   });
 </script>
 </body>
