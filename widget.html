@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Clock Widget</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body {
+    user-select: none;
+    font-family: 'Orbitron', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px 7px 12px;
+    border: 1px solid #00ff41;
+    border-radius: 999px;
+    background: rgba(5,7,10,0.9);
+    box-shadow: 0 0 16px rgba(0,255,65,0.25);
+    color: #00ff41;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #00ff41;
+    box-shadow: 0 0 6px #00ff41;
+    flex: none;
+  }
+  .time {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .x {
+    font-size: 12px;
+    opacity: 0.35;
+    cursor: pointer;
+    padding: 2px 5px;
+    line-height: 1;
+  }
+  .x:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+  <div class="pill" data-tauri-drag-region title="Tez soat (sudrab ko'chirish mumkin)">
+    <span class="dot"></span>
+    <span class="time" id="t">00:00:00</span>
+    <span class="x" id="close" title="Dasturdan chiqish">×</span>
+  </div>
+<script>
+  function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  // index.html bilan bir xil "naiv devor vaqti" usuli — ikkala oyna bir xil
+  // mashinada ishlagani uchun natija izchil chiqadi. Sozlamalar asosiy oyna
+  // tomonidan localStorage'ga yozib qo'yiladi; bu widget faqat o'qiydi va
+  // asosiy oyna yopilgan bo'lsa ham mustaqil ishlayveradi.
+  function zonedPartsToDate(date, tz) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }).formatToParts(date);
+    const m = {};
+    parts.forEach(p => { m[p.type] = p.value; });
+    return new Date(+m.year, +m.month - 1, +m.day, +m.hour, +m.minute, +m.second);
+  }
+
+  function readSettings() {
+    let hours = parseFloat(localStorage.getItem('cc_hours'));
+    if (!hours || hours <= 0 || hours > 24) hours = 22;
+    const tz = localStorage.getItem('cc_tz') || 'Asia/Tashkent';
+    let start = parseFloat(localStorage.getItem('cc_start'));
+    if (!start || isNaN(start)) {
+      const n = zonedPartsToDate(new Date(), tz);
+      start = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 0, 0, 0).getTime();
+    }
+    return { hours, tz, start };
+  }
+
+  const el = document.getElementById('t');
+  function tick() {
+    const { hours, tz, start } = readSettings();
+    const n = zonedPartsToDate(new Date(), tz);
+    const cycleMs = hours * 3600000;
+    const dayMs = 24 * 3600000;
+    const ratio = dayMs / cycleMs;
+    const fastMsOfDay = mod((n.getTime() - start) * ratio, dayMs);
+    const fh = Math.floor(fastMsOfDay / 3600000) % 24;
+    const fm = Math.floor(fastMsOfDay / 60000) % 60;
+    const fs = Math.floor(fastMsOfDay / 1000) % 60;
+    el.textContent = pad(fh) + ':' + pad(fm) + ':' + pad(fs);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  document.getElementById('close').addEventListener('click', () => {
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      window.__TAURI__.core.invoke('quit_app');
+    }
+  });
+</script>
+</body>
+</html>

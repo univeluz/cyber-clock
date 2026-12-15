@@ -9,16 +9,35 @@
     "frontendDist": "frontend-dist"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
+        "label": "main",
         "title": "TEZ SOAT // Cyber Clock",
-        "width": 640,
-        "height": 820,
-        "minWidth": 420,
-        "minHeight": 600,
+        "width": 460,
+        "height": 560,
+        "minWidth": 380,
+        "minHeight": 460,
         "resizable": true,
         "center": true,
         "theme": "Dark"
+      },
+      {
+        "label": "widget",
+        "title": "Cyber Clock Widget",
+        "url": "widget.html",
+        "width": 170,
+        "height": 48,
+        "minWidth": 170,
+        "minHeight": 48,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "visible": false
       }
     ],
     "security": {

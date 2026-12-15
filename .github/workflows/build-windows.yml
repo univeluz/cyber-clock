@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "widget.html"
       - "src-tauri/**"
       - ".github/workflows/build-windows.yml"
   workflow_dispatch:

@@ -10,3 +10,4 @@ const distDir = join(here, "frontend-dist");
 
 mkdirSync(distDir, { recursive: true });
 copyFileSync(join(here, "..", "index.html"), join(distDir, "index.html"));
+copyFileSync(join(here, "..", "widget.html"), join(distDir, "widget.html"));
