@@ -117,7 +117,10 @@
     if (e.target.closest('#close') || e.button !== 0) return;
     const w = window.__TAURI__ && window.__TAURI__.window;
     if (!w) { holdUntil = Date.now() + 4000; el.textContent = 'NO-API'; return; }
-    w.getCurrentWindow().startDragging().catch((err) => {
+    w.getCurrentWindow().startDragging().then(() => {
+      holdUntil = Date.now() + 4000;
+      el.textContent = 'OK-' + Date.now() % 1000;
+    }).catch((err) => {
       holdUntil = Date.now() + 4000;
       el.textContent = 'ERR:' + String(err).slice(0, 24);
     });
