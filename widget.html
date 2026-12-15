@@ -87,9 +87,7 @@
   }
 
   const el = document.getElementById('t');
-  let holdUntil = 0;
   function tick() {
-    if (Date.now() < holdUntil) return;
     const { hours, tz, start } = readSettings();
     const n = zonedPartsToDate(new Date(), tz);
     const cycleMs = hours * 3600000;
@@ -110,21 +108,13 @@
     }
   });
 
-  // data-tauri-drag-region ba'zi Windows/WebView2 kombinatsiyalarida sukut
-  // bo'yicha ishlamay qoladi (invoke xatosi ko'rinmas tarzda yutiladi), shuning
-  // uchun window.startDragging() ni qo'lda, xatoni ko'rinadigan qilib chaqiramiz.
+  // data-tauri-drag-region'ga qo'shimcha: ba'zi Windows/WebView2
+  // kombinatsiyalarida u yagona o'zi yetarli bo'lmasligi mumkin, shuning
+  // uchun window.startDragging()ni qo'lda ham ulab qo'yamiz (zarari yo'q).
   document.querySelector('.pill').addEventListener('mousedown', (e) => {
-    holdUntil = Date.now() + 5000; el.textContent = 'MD!';
     if (e.target.closest('#close') || e.button !== 0) return;
     const w = window.__TAURI__ && window.__TAURI__.window;
-    if (!w) { holdUntil = Date.now() + 5000; el.textContent = 'NO-API'; return; }
-    w.getCurrentWindow().startDragging().then(() => {
-      holdUntil = Date.now() + 5000;
-      el.textContent = 'OK-' + Date.now() % 1000;
-    }).catch((err) => {
-      holdUntil = Date.now() + 5000;
-      el.textContent = 'ERR:' + String(err).slice(0, 24);
-    });
+    if (w) w.getCurrentWindow().startDragging().catch(() => {});
   });
 </script>
 </body>
